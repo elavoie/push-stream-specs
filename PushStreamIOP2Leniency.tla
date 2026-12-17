@@ -17,7 +17,7 @@ LInit == \E n \in 1..MAXPORTS :
          /\ TypeOK
 
 LNext == 
-    LET ports == IOToPorts(inputs, outputs, activeMethods)
+    LET ports == IOP2REF!IOToPorts(inputs, outputs, activeMethods)
     IN \E i \in 1..Len(ports) :
         IF \neg ports[i] \in { TERMINATING, TERMINATED }
         THEN IF \/ /\ Len(activeMethods[i])=0 
@@ -25,7 +25,8 @@ LNext ==
                 \/ /\ Len(activeMethods[i])>0
                    /\ activeMethods[i]=RESUME
              THEN
-                \/ /\ outputs' = [ outputs EXCEPT ![i].ended = TRUE ]
+                \/ /\ outputs' = [ outputs EXCEPT ![i].ended = TRUE,
+                                                  ![i].pending = FALSE ]
                    /\ UNCHANGED<<inputs, activeMethods>>
                 \/ /\ activeMethods' = [ activeMethods EXCEPT ![i] = <<ABORT>> \o @]
                    /\ UNCHANGED<<inputs, outputs>> 
@@ -42,10 +43,6 @@ LNext ==
         ELSE UNCHANGED vars
   
 LSpec == LInit /\ [][LNext]_vars
-
-
-
-
 
 ----------------------------------------------------------------------------
 (* Liveness Specification *)
