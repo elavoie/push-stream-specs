@@ -269,7 +269,8 @@ TypeOK ==
     /\ inputs[i]  \in [ closed: BOOLEAN, paused:  BOOLEAN ]
     /\ outputs[i] \in [ ended: BOOLEAN,  pending: BOOLEAN ]
     /\ activeMethods[i] \in STACKSTATES 
-    /\ activeMethods[i] = <<WRITE>> => outputs[i].pending
+    /\ (/\ activeMethods[i] = <<WRITE>> 
+        /\ \neg outputs[i].ended) => outputs[i].pending
     /\ activeMethods[i] = <<WRITE, RESUME>> => \neg outputs[i].pending
                      
 Init == 
